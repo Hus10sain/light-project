@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: light-app
+    working_dir: /var/www/html
+    volumes:
+      - ./src:/var/www/html
+    ports:
+      - "9000:9000"
+    environment:
+      COMPOSER_ALLOW_SUPERUSER: 1
+    depends_on:
+      - db
+    networks:
+      - light-network
+
+  web:
+    image: nginx:latest
+    container_name: light-web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./src:/var/www/html
+      - ./nginx/conf.d:/etc/nginx/conf.d
+    depends_on:
+      - app
+    networks:
+      - light-network
+
+  db:
+    image: mysql:8.0
+    container_name: light-db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: light_db
+      MYSQL_USER: light_user
+      MYSQL_PASSWORD: light_pass
+    networks:
+      - light-network
+
+networks:
+  light-network:
+    driver: bridge
